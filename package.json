@@ -1,0 +1,13 @@
+{
+  "name": "tomato-watering-system",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "vapid": "node scripts/generate-vapid-keys.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

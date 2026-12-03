@@ -1,0 +1,48 @@
+name = "tomato-watering-system"
+main = "src/index.js"
+compatibility_date = "2026-07-01"
+compatibility_flags = ["nodejs_compat"]
+
+# --- フロントエンド静的ファイル（public/以下）---
+# /api/* と /ws・/ws-dashboard はDurable Object(Worker)側で処理し、それ以外は静的ファイルを配信する
+# フロントエンド全体の保護はCloudflare Access（ダッシュボード側の設定）で行う
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/ws", "/ws-dashboard"]
+
+# --- D1データベース（MCP経由で作成済み: tomato-db） ---
+[[d1_databases]]
+binding = "DB"
+database_name = "tomato-db"
+database_id = "6a8b1662-685e-4c7a-ba99-e0d55beffd53"
+
+# --- 画像ストレージ: R2 ---
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "tomato-images"
+
+# --- Durable Objects ---
+[durable_objects]
+bindings = [
+  { name = "TOMATO_DO", class_name = "TomatoDurableObject" }
+]
+
+# --- 通常変数（ビルド変数/Worker変数で上書き可能） ---
+# BACKGROUND_LOOP_ENABLED : "false" にするとDOの1分周期Alarm(定時撮影/定時センサー/定時散水)を停止する。
+#   Cloudflareダッシュボード → Workers → 対象 → Settings → Variables and Secrets で変更可。
+#   ※ wrangler deploy 時にwrangler.tomlの値で上書きされるため、ダッシュボードで管理したい場合は
+#     下の行を削除するか、`wrangler deploy --var BACKGROUND_LOOP_ENABLED:false` を
+#     Builds のデプロイコマンドに指定する。
+[vars]
+BACKGROUND_LOOP_ENABLED = "true"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["TomatoDurableObject"]
+
+# --- Secrets（値はwrangler secret putで登録。ここには書かない） ---
+# ESP32_KEY           : ESP32のWebSocket認証キー（4-1節）
+# VAPID_PUBLIC_KEY     : Web Push公開鍵(base64url, 65byte raw point) （4-1-3節）
+# VAPID_PRIVATE_KEY_JWK: Web Push秘密鍵(JWK形式のJSON文字列)          （4-1-3節）
+# VAPID_SUBJECT        : 例 "mailto:you@example.com"                （4-1-3節）

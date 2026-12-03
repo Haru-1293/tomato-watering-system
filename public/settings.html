@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>設定 ｜ トマト自動散水監視システム</title>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<div class="page">
+
+  <header class="ledger-header">
+    <div class="title-block">
+      <span class="eyebrow">TOMATO WATERING &amp; MONITORING SYSTEM</span>
+      <h1>⚙️ 設定</h1>
+    </div>
+    <div class="today" id="today-label">----/--/--</div>
+  </header>
+
+  <nav class="tabs">
+    <a href="./index.html">ダッシュボード</a>
+    <a href="./log.html">過去ログ</a>
+    <a href="./settings.html" class="active">設定</a>
+  </nav>
+
+  <section class="card">
+    <h2>運用モード</h2>
+    <div class="switch-row">
+      <div>
+        <div>自動散水を有効にする</div>
+        <div class="desc">展示公開時間中はOFFにしてください（定時散水・緊急散水の両方が停止します）</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="auto-watering-toggle" />
+        <span class="track"></span>
+        <span class="thumb"></span>
+      </label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>定時センサー取得・撮影時刻</h2>
+    <p class="hint">各時刻の「撮影する」チェックを外すと、その時刻はセンサー値のみ取得（カメラ撮影なし）になります。夜間スキップ時間帯は、このチェックの有無に関わらず常にセンサーのみになります。「通知する」チェックを外すと、その時刻の測定結果Push通知（気温・湿度・水分量）を送りません（初期値はON）。乾燥警告・緊急散水のPush通知は別枠のため、この設定に関わらず送信されます。</p>
+    <div id="sensor-times-list"></div>
+    <button class="btn btn-outline" id="btn-add-time" style="margin-top:8px;">＋ 時刻を追加</button>
+    <hr class="divider" />
+    <div class="field">
+      <label for="night-start">夜間・撮影スキップ開始（大阪時間）</label>
+      <input type="time" id="night-start" />
+    </div>
+    <div class="field">
+      <label for="night-end">夜間・撮影スキップ終了（大阪時間）</label>
+      <input type="time" id="night-end" />
+    </div>
+    <p class="hint">この時間帯は撮影を行わず、センサー値のみ取得します。</p>
+  </section>
+
+  <section class="card">
+    <h2>散水設定</h2>
+    <div class="field">
+      <label for="schedule-water-time">定時散水の時刻（大阪時間）</label>
+      <input type="time" id="schedule-water-time" />
+    </div>
+    <div class="field">
+      <label for="schedule-water-sec">定時散水の秒数（最大120秒）</label>
+      <input type="number" id="schedule-water-sec" min="1" max="120" />
+    </div>
+    <div class="field">
+      <label for="default-water-sec">手動・緊急散水の秒数（最大120秒）</label>
+      <input type="number" id="default-water-sec" min="1" max="120" />
+    </div>
+    <div class="field">
+      <label for="moisture-warning-threshold">乾燥警告の水分量しきい値（%未満でPush通知）</label>
+      <input type="number" id="moisture-warning-threshold" min="0" max="100" step="0.1" />
+      <p class="hint">緊急散水が始まる前段階で「そろそろ乾燥ぎみです」と知らせる通知のラインです。下の緊急散水しきい値より高い値にしてください。</p>
+    </div>
+    <div class="field">
+      <label for="warning-cooldown">乾燥警告のクールダウン（分）</label>
+      <input type="number" id="warning-cooldown" min="1" />
+    </div>
+    <hr class="divider" />
+    <div class="field">
+      <label for="moisture-threshold">緊急散水の水分量しきい値（%未満で発動）</label>
+      <input type="number" id="moisture-threshold" min="0" max="100" step="0.1" />
+    </div>
+    <div class="field">
+      <label for="emergency-cooldown">緊急散水のクールダウン（分）</label>
+      <input type="number" id="emergency-cooldown" min="1" />
+    </div>
+    <button class="btn btn-primary btn-block" id="btn-save">設定を保存</button>
+  </section>
+
+  <section class="card">
+    <h2>CPU過熱通知（新設）</h2>
+    <p class="hint">ESP32内蔵の温度センサーの値が下記しきい値以上になると、Push通知でお知らせします。</p>
+    <div class="field">
+      <label for="cpu-temp-threshold">CPU過熱しきい値（℃以上でPush通知）</label>
+      <input type="number" id="cpu-temp-threshold" min="40" max="120" step="0.5" />
+    </div>
+    <div class="field">
+      <label for="cpu-temp-cooldown">CPU過熱通知のクールダウン（分）</label>
+      <input type="number" id="cpu-temp-cooldown" min="0" />
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>通知を送らない時間帯（新設）</h2>
+    <p class="hint">この時間帯はPush通知（測定値・乾燥警告・緊急散水・CPU過熱・ESP32接続状態などすべて）を送りません。両方空欄のままなら無効（常に通知します）。</p>
+    <div class="field">
+      <label for="notify-quiet-start">通知オフ開始（大阪時間）</label>
+      <input type="time" id="notify-quiet-start" />
+    </div>
+    <div class="field">
+      <label for="notify-quiet-end">通知オフ終了（大阪時間）</label>
+      <input type="time" id="notify-quiet-end" />
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>デバイス操作</h2>
+    <button class="btn btn-tomato btn-block" id="btn-reboot">🚨 ESP32を遠隔再起動する</button>
+    <p class="hint">再起動中はセンサー・カメラ・散水がすべて一時的に停止します。</p>
+  </section>
+
+</div>
+
+<div id="toast-area"></div>
+
+<template id="time-row-template">
+  <div class="field time-row" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+    <input type="time" class="sensor-time-input" style="flex:1; min-width:110px;" />
+    <label style="display:flex; align-items:center; gap:4px; white-space:nowrap; font-size:0.9em;">
+      <input type="checkbox" class="sensor-capture-input" checked />
+      撮影する
+    </label>
+    <label style="display:flex; align-items:center; gap:4px; white-space:nowrap; font-size:0.9em;">
+      <input type="checkbox" class="sensor-notify-input" checked />
+      通知する
+    </label>
+    <button type="button" class="btn btn-outline btn-remove-time" style="padding:8px 12px;">✕</button>
+  </div>
+</template>
+
+<script src="./common.js"></script>
+<script src="./settings.js"></script>
+</body>
+</html>

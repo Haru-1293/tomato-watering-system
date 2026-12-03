@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>生育観察ログ ｜ トマト自動散水監視システム</title>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<div class="page">
+
+  <header class="ledger-header">
+    <div class="title-block">
+      <span class="eyebrow">TOMATO WATERING &amp; MONITORING SYSTEM</span>
+      <h1>🍅 生育観察ログ</h1>
+    </div>
+    <div class="today" id="today-label">----/--/--</div>
+  </header>
+
+  <nav class="tabs">
+    <a href="./index.html" class="active">ダッシュボード</a>
+    <a href="./log.html">過去ログ</a>
+    <a href="./settings.html">設定</a>
+  </nav>
+
+  <section class="card">
+    <h2>現在の状態
+      <span id="conn-stamp" class="stamp off">接続確認中</span>
+    </h2>
+    <p class="hint">ESP32本体: <span id="esp32-stamp" class="stamp off">確認中</span>
+      <span id="esp32-last-seen"></span>
+    </p>
+    <div class="card-grid">
+      <div class="metric" id="metric-temp">
+        <div class="label">気温</div>
+        <div class="value">--<span class="unit">℃</span></div>
+      </div>
+      <div class="metric" id="metric-hum">
+        <div class="label">湿度</div>
+        <div class="value">--<span class="unit">%</span></div>
+      </div>
+      <div class="metric" id="metric-moisture">
+        <div class="label">土壌水分量</div>
+        <div class="value">--<span class="unit">%</span></div>
+      </div>
+      <div class="metric" id="metric-cpu-temp">
+        <div class="label">ESP32 CPU温度</div>
+        <div class="value">--<span class="unit">℃</span></div>
+      </div>
+    </div>
+    <p class="hint">最終更新: <span id="updated-at">--</span>（WSSでリアルタイム更新）</p>
+  </section>
+
+  <section class="card">
+    <h2>最新の様子</h2>
+    <div id="photo-area" class="skeleton">画像を読み込み中...</div>
+  </section>
+
+  <section class="card">
+    <h2>操作</h2>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <button class="btn btn-primary btn-block" id="btn-water">💧 今すぐ散水する</button>
+      <button class="btn btn-tomato btn-block" id="btn-stop">⏹ 緊急停止</button>
+      <button class="btn btn-outline btn-block" id="btn-capture-now">📷 即時撮影</button>
+      <button class="btn btn-outline btn-block" id="btn-sensor-now">🌡️ 即時センサー取得</button>
+      <button class="btn btn-outline btn-block" id="btn-push">🔔 通知を受け取る</button>
+    </div>
+    <p class="hint">緊急停止は散水中でなくてもいつでも押せます。押しても害はありません。ESP32が未接続の場合、即時撮影・即時センサー取得は失敗します。</p>
+  </section>
+
+</div>
+
+<div id="toast-area"></div>
+
+<script src="./common.js"></script>
+<script src="./dashboard.js"></script>
+</body>
+</html>
