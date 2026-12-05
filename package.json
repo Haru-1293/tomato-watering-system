@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "node scripts/inject-build-vars.js",
     "deploy": "wrangler deploy",
     "dev": "wrangler dev",
     "vapid": "node scripts/generate-vapid-keys.js"

@@ -153,5 +153,6 @@ cloudflare-worker/
 ### 背景ループの停止（ビルド変数）
 `BACKGROUND_LOOP_ENABLED` を `"false"` にするとDOの1分周期Alarmを停止（定時撮影・定時センサー取得・定時散水が止まる。手動操作・即時撮影・ESP32通知は動作）。
 - 散水シーケンス実行中のみ、ステップタイムアウト監視用の単発Alarmは動作します。
-- 変更方法: `wrangler.toml` の `[vars]` を編集して push、または Builds の Deploy command を `npx wrangler deploy --var BACKGROUND_LOOP_ENABLED:false` にする（ダッシュボードの Build variables はビルド時環境変数のため、`--var` で渡す形で使う）。
+- 変更方法（推奨）: Workers Builds の **ビルド変数** に `BACKGROUND_LOOP_ENABLED` = `false` を追加し、**ビルドコマンド** を `node scripts/inject-build-vars.js` にする。ビルド時に `wrangler.toml` の `[vars]` へ自動注入され、そのまま `npx wrangler deploy` でデプロイされる（リポジトリのファイルは書き換わらない）。変数を削除/未設定にするとリポジトリ上の値（既定 `"true"`）に戻る。
+- 手動: `wrangler.toml` の `[vars]` を編集して push。
 - 状態は `GET /api/status` の `background_loop_enabled` で確認可能。

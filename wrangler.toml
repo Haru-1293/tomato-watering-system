@@ -30,7 +30,7 @@ bindings = [
 
 # --- 通常変数（ビルド変数/Worker変数で上書き可能） ---
 # BACKGROUND_LOOP_ENABLED : "false" にするとDOの1分周期Alarm(定時撮影/定時センサー/定時散水)を停止する。
-#   Cloudflareダッシュボード → Workers → 対象 → Settings → Variables and Secrets で変更可。
+#   Workers Builds のビルド変数 BACKGROUND_LOOP_ENABLED で上書き可（ビルドコマンド: node scripts/inject-build-vars.js が下の値を自動置換）。
 #   ※ wrangler deploy 時にwrangler.tomlの値で上書きされるため、ダッシュボードで管理したい場合は
 #     下の行を削除するか、`wrangler deploy --var BACKGROUND_LOOP_ENABLED:false` を
 #     Builds のデプロイコマンドに指定する。
